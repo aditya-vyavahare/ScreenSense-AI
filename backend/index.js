@@ -2,8 +2,6 @@ require('dotenv').config();
 console.log('DEBUG MONGODB_URI:', process.env.MONGODB_URI);
 
 
-
-
 const express = require('express');
 const cors = require('cors');
 const { createServer } = require('http');
@@ -135,7 +133,7 @@ const startServer = async () => {
         socket.to(meetingId).emit('screen-share-stopped', { 
           userId,
           userName,
-          timestamp: new Date().toISOString()
+          timestamp: new Date().toISOString()``
         });
       });
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
@@ -19,7 +19,7 @@ interface Message {
 interface AIChatProps {
   messages: Message[];
   onSendMessage: (message: string) => void;
-  messagesEndRef: React.RefObject<HTMLDivElement>;
+  messagesEndRef: React.RefObject<HTMLDivElement | null>; // ✅ FIXED HERE
 }
 
 function preprocessCodeBlocks(text: string): string {
@@ -44,8 +44,7 @@ export default function AIChat({ messages, onSendMessage, messagesEndRef }: AICh
     await onSendMessage(inputMessage);
     setInputMessage('');
     setIsLoading(false);
-    
-    // Focus input after sending
+
     inputRef.current?.focus();
   };
 
@@ -57,9 +56,9 @@ export default function AIChat({ messages, onSendMessage, messagesEndRef }: AICh
   };
 
   const formatTime = (timestamp: string) => {
-    return new Date(timestamp).toLocaleTimeString([], { 
-      hour: '2-digit', 
-      minute: '2-digit' 
+    return new Date(timestamp).toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit'
     });
   };
 
@@ -70,7 +69,6 @@ export default function AIChat({ messages, onSendMessage, messagesEndRef }: AICh
     });
   };
 
-  // Find the latest AI message
   const latestAIMessage = [...messages].reverse().find(m => m.senderType === 'ai');
 
   const handleCopyMarkdown = () => {
@@ -89,7 +87,7 @@ export default function AIChat({ messages, onSendMessage, messagesEndRef }: AICh
         <p className="text-sm text-gray-400">Ask me anything about your screen</p>
       </div>
 
-      {/* Show Markdown Editor for latest AI message only (debug) */}
+      {/* Markdown Preview for latest AI message */}
       {latestAIMessage && (
         <div className="p-4 border-b border-gray-700 bg-gray-800">
           <div className="flex items-center mb-2">
@@ -138,12 +136,23 @@ export default function AIChat({ messages, onSendMessage, messagesEndRef }: AICh
                     {formatTime(message.timestamp)}
                   </span>
                 </div>
-                
+
                 <div className="text-sm">
                   <ReactMarkdown
                     remarkPlugins={[remarkGfm]}
                     components={{
-                      code({ node, inline, className, children, ...props }) {
+                      code({
+                        node,
+                        inline,
+                        className,
+                        children,
+                        ...props
+                      }: {
+                        node?: any;
+                        inline?: boolean;
+                        className?: string;
+                        children?: React.ReactNode;
+                      }) {
                         const match = /language-(\w+)/.exec(className || '');
                         return !inline && match ? (
                           <SyntaxHighlighter
@@ -171,14 +180,14 @@ export default function AIChat({ messages, onSendMessage, messagesEndRef }: AICh
                   >
                     {preprocessCodeBlocks(message.content)}
                   </ReactMarkdown>
-                  {/* Show markdown editor for AI messages only */}
+
                   {message.senderType === 'ai' && (
                     <div className="mt-2">
                       <MDEditor value={message.content} height={200} visiableDragbar={false} preview="preview" />
                     </div>
                   )}
                 </div>
-                
+
                 {message.voiceUrl && message.senderType === 'ai' && (
                   <button
                     onClick={() => playVoice(message.voiceUrl!)}
@@ -194,7 +203,7 @@ export default function AIChat({ messages, onSendMessage, messagesEndRef }: AICh
             </div>
           ))
         )}
-        
+
         {isLoading && (
           <div className="flex justify-start">
             <div className="bg-gray-700 text-white px-4 py-2 rounded-lg">
@@ -205,7 +214,7 @@ export default function AIChat({ messages, onSendMessage, messagesEndRef }: AICh
             </div>
           </div>
         )}
-        
+
         <div ref={messagesEndRef} />
       </div>
 
@@ -239,4 +248,4 @@ export default function AIChat({ messages, onSendMessage, messagesEndRef }: AICh
       </div>
     </div>
   );
-} 
+}

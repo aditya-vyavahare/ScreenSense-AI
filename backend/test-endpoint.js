@@ -18,7 +18,7 @@ async function testEndpoint() {
     hasScreenShare: false
   };
 
-  try {
+  try{
     console.log('📤 Sending request with data:', JSON.stringify(testData, null, 2));
     
     const response = await fetch('http://localhost:5000/api/ai/chat-with-screenshot', {

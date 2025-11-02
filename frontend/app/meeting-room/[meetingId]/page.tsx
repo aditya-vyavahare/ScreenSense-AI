@@ -1,15 +1,15 @@
 "use client";
 
-import { useEffect, useState, useRef } from 'react';
-import { useParams } from 'next/navigation';
-import AIChat from '@/components/meeting/AIChat';
-import ScreenShare from '@/components/meeting/ScreenShare';
-import MeetingControls from '@/components/meeting/MeetingControls';
+import { useEffect, useState, useRef } from "react";
+import { useParams } from "next/navigation";
+import AIChat from "@/components/meeting/AIChat";
+import ScreenShare from "@/components/meeting/ScreenShare";
+import MeetingControls from "@/components/meeting/MeetingControls";
 
 interface Message {
   id: string;
   sender: string;
-  senderType: 'user' | 'ai';
+  senderType: "user" | "ai";
   content: string;
   timestamp: string;
   voiceUrl?: string;
@@ -21,31 +21,35 @@ export default function MeetingRoomPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isScreenSharing, setIsScreenSharing] = useState(false);
   const [isAIVoiceEnabled, setIsAIVoiceEnabled] = useState(false);
-  const [screenData, setScreenData] = useState('');
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [screenData, setScreenData] = useState("");
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
+
+  // Auto scroll to bottom whenever new messages arrive
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
 
   const handleSendMessage = async (message: string) => {
     // Add user message
     const userMessage: Message = {
-      id: Date.now().toString(),
-      sender: 'You',
-      senderType: 'user',
+      id: crypto.randomUUID(),
+      sender: "You",
+      senderType: "user",
       content: message,
       timestamp: new Date().toISOString(),
     };
-    setMessages(prev => [...prev, userMessage]);
+    setMessages((prev) => [...prev, userMessage]);
 
-    // TODO: Send message to backend and get AI response
-    // For now, just add a mock AI response
+    // Mock AI response
     setTimeout(() => {
       const aiMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        sender: 'AI Assistant',
-        senderType: 'ai',
-        content: 'This is a mock response. AI integration will be implemented here.',
+        id: crypto.randomUUID(),
+        sender: "AI Assistant",
+        senderType: "ai",
+        content: "This is a mock response. AI integration will be implemented here.",
         timestamp: new Date().toISOString(),
       };
-      setMessages(prev => [...prev, aiMessage]);
+      setMessages((prev) => [...prev, aiMessage]);
     }, 1000);
   };
 
@@ -73,8 +77,18 @@ export default function MeetingRoomPage() {
           <div className="flex items-center space-x-4">
             <span className="text-sm text-green-400">● Live</span>
             <button className="text-gray-400 hover:text-white">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 18L18 6M6 6l12 12"
+                />
               </svg>
             </button>
           </div>
@@ -115,4 +129,4 @@ export default function MeetingRoomPage() {
       </div>
     </div>
   );
-} 
+}
